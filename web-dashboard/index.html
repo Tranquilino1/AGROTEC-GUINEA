@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Plataforma de simulación Agrotec B2B: visualización en tiempo real de análisis de cultivos mediante Edge AI (TFLite) y sincronización resiliente Offline-First con Spring Boot.">
+    <title>Agrotec B2B - Intelligent Edge AI & Offline Sync Dashboard</title>
+    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Fondo Animado de Gradiente Dinámico -->
+    <div class="bg-glow"></div>
+    <div class="bg-glow bg-glow-2"></div>
+
+    <header class="app-header">
+        <div class="logo-area">
+            <div class="logo-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2L2 22H22L12 2Z" stroke="url(#logoGrad)" stroke-width="2.5" stroke-linejoin="round"/>
+                    <path d="M12 7V17M9 14H15" stroke="#30D5C8" stroke-width="2" stroke-linecap="round"/>
+                    <defs>
+                        <linearGradient id="logoGrad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                            <stop stop-color="#30D5C8"/>
+                            <stop offset="1" stop-color="#FF2D55"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+            </div>
+            <div class="logo-text">
+                <h1>AGROTEC<span>B2B PLATFORM</span></h1>
+            </div>
+        </div>
+        <div class="header-status">
+            <div class="status-indicator">
+                <span class="pulse-dot green"></span>
+                <span class="status-label">Servidor Spring Boot: Activo</span>
+            </div>
+            <div class="system-time" id="systemTime">13:13:00</div>
+        </div>
+    </header>
+
+    <main class="dashboard-container">
+        
+        <!-- PANEL IZQUIERDO: SIMULADOR DE DISPOSITIVO MÓVIL (CAMERA & EDGE AI) -->
+        <section class="panel mobile-simulator">
+            <div class="panel-header">
+                <h2>Cliente Móvil Agrotec</h2>
+                <div class="network-badge" id="phoneNetworkBadge">
+                    <span class="pulse-dot green" id="networkDot"></span>
+                    <span id="networkText">ONLINE</span>
+                </div>
+            </div>
+            
+            <div class="phone-frame">
+                <div class="phone-notch"></div>
+                <div class="phone-screen">
+                    <!-- Cabecera de la App Móvil -->
+                    <div class="phone-app-bar">
+                        <span class="app-title">Agrotec Inspector</span>
+                        <div class="app-controls">
+                            <button class="icon-btn" id="toggleSignalBtn" title="Simular Pérdida de Cobertura">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-wifi" id="wifiIcon">
+                                    <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
+                                    <path d="M1.42 9a16 16 0 0 1 21.16 0"></path>
+                                    <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+                                    <line x1="12" y1="20" x2="12.01" y2="20"></line>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Visor de Cámara de CameraX -->
+                    <div class="camera-preview">
+                        <!-- Imagen del cultivo que rota para simular escaneo de diferentes cultivos -->
+                        <div class="leaf-target" id="leafTarget">
+                            <div class="crop-overlay-grid"></div>
+                            <!-- Marco de Enfoque Inteligente -->
+                            <div class="scanner-frame">
+                                <div class="corner tl"></div>
+                                <div class="corner tr"></div>
+                                <div class="corner bl"></div>
+                                <div class="corner br"></div>
+                                <div class="scan-line"></div>
+                            </div>
+                        </div>
+
+                        <!-- Tarjeta flotante de inferencia TFLite (Glassmorphic) -->
+                        <div class="tflite-overlay-card">
+                            <div class="ai-chip">
+                                <span class="ai-glow"></span>
+                                EDGE AI LOCAL (TFLite)
+                            </div>
+                            <div class="prediction-info">
+                                <h3 id="mobilePredictionLabel">Cargando modelo...</h3>
+                                <div class="confidence-bar-container">
+                                    <div class="confidence-bar" id="mobileConfidenceBar" style="width: 0%;"></div>
+                                    <span class="confidence-value" id="mobileConfidenceValue">0%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Controles de la App Móvil -->
+                    <div class="phone-action-bar">
+                        <button class="action-btn capture-btn" id="btnCapturePhoto">
+                            <div class="inner-circle"></div>
+                        </button>
+                        <div class="offline-queue-indicator">
+                            <span class="queue-count" id="offlineQueueCount">0</span>
+                            <span class="queue-label">Pendientes</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="simulator-controls">
+                <button class="btn btn-secondary" id="btnNextCrop">Cambiar Cultivo Muestra</button>
+            </div>
+        </section>
+
+        <!-- PANEL DERECHO: SERVIDOR Spring Boot Y ESTADÍSTICAS CENTRALIZADAS -->
+        <section class="panel server-dashboard">
+            <div class="panel-header">
+                <h2>Panel Central de Sincronización</h2>
+                <span class="badge">SPRING BOOT JPA</span>
+            </div>
+
+            <!-- Grillas de Estadísticas Generales -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-title">Total Sincronizados</span>
+                    <span class="stat-value" id="serverTotalReports">0</span>
+                    <span class="stat-subtext text-green">Persistidos en BD Central</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-title">Pendientes en Cola (Devices)</span>
+                    <span class="stat-value text-amber" id="serverPendingReports">0</span>
+                    <span class="stat-subtext">Esperando señal de red</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-title">Precisión Media TFLite</span>
+                    <span class="stat-value text-purple" id="serverAvgConfidence">0%</span>
+                    <span class="stat-subtext">Inferencia en el dispositivo</span>
+                </div>
+            </div>
+
+            <!-- Sección de Reportes en Tiempo Real -->
+            <div class="table-section">
+                <div class="section-title-bar">
+                    <h3>Registro de Inspección Centralizado (Base de Datos)</h3>
+                    <div class="console-controls">
+                        <span class="console-dot red"></span>
+                        <span class="console-dot yellow"></span>
+                        <span class="console-dot green"></span>
+                    </div>
+                </div>
+                <div class="table-wrapper">
+                    <table class="report-table">
+                        <thead>
+                            <tr>
+                                <th>ID Remoto</th>
+                                <th>ID Local</th>
+                                <th>Resultado Inferencia</th>
+                                <th>Coordenadas GPS</th>
+                                <th>Fecha Registro</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reportTableBody">
+                            <tr class="empty-row">
+                                <td colspan="6">Esperando sincronizaciones entrantes de dispositivos...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Terminal de Consola de Logs del Servidor -->
+            <div class="console-section">
+                <div class="section-title-bar">
+                    <h3>Terminal de Logs: Spring Boot & WorkManager</h3>
+                    <button class="clear-console-btn" id="btnClearLogs">Limpiar</button>
+                </div>
+                <div class="console-log" id="consoleLogs">
+                    <div class="log-line system">[SYSTEM] Agrotec Server iniciado en http://localhost:8080</div>
+                    <div class="log-line system">[SYSTEM] Escuchando sincronizaciones por lotes en /api/inspections/sync</div>
+                    <div class="log-line system">[SYSTEM] TFLite modelo cargado exitosamente.</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="app-footer">
+        <p>Agrotec B2B Plataforma Offline-First - Diseñado con Arquitectura Limpia e Inteligencia Artificial en el Borde.</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
